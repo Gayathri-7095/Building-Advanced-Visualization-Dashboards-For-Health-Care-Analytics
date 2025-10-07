@@ -1,0 +1,310 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+from dash import Dash, dcc, html, Input, Output, dash_table
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+import warnings
+warnings.filterwarnings('ignore')
+import hashlib
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+import dash_bootstrap_components as dbc
+data = pd.read_csv("E:/healthcare_synthetic_dataset.csv")
+df = pd.DataFrame(data)
+df
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+
+df.fillna(df.median(), inplace=True)
+label_encoders = {}
+for col in df.select_dtypes(include=['object']).columns:
+    le = LabelEncoder()
+    df[col] = le.fit_transform(df[col])
+    label_encoders[col] = le 
+X = df.drop(columns=["Bed Occupancy"]) 
+y = df["Bed Occupancy"]
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+import seaborn as sns
+import matplotlib.pyplot as plt
+print(df.describe())
+plt.figure(figsize=(10,5))
+sns.histplot(df["Age"], kde=True)
+plt.title("Age Distribution")
+plt.show()
+plt.figure(figsize=(12,6))
+sns.heatmap(df.corr(), annot=True, cmap="coolwarm")
+plt.title("Feature Correlation")
+plt.show()
+X = df.drop(columns=["Disease Outbreak"])
+y = df["Disease Outbreak"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+print("Columns in dataset:", df.columns)
+
+target_column = "Disease Outbreak"
+if target_column not in df.columns:
+    raise KeyError(f"Target column '{target_column}' not found in dataset. Available columns: {df.columns}")
+
+df.fillna(df.median(numeric_only=True), inplace=True)
+
+label_encoders = {}
+for col in df.select_dtypes(include=['object']).columns:
+    le = LabelEncoder()
+    df[col] = le.fit_transform(df[col])
+    label_encoders[col] = le
+
+X = df.drop(columns=[target_column])
+y = df[target_column]
+
+if X.shape[0] == 0:
+    raise ValueError("No samples available after preprocessing. Check data processing steps.")
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("Data successfully split into training and testing sets.")
+df.columns
+df.info()
+df.loc[10:20, 'Age'] = np.nan
+df.fillna(df.median(), inplace=True)
+df.isnull().sum()
+
+le = LabelEncoder()
+df['Gender'] = le.fit_transform(df['Gender'])
+df['Bed Occupancy'] = le.fit_transform(df['Bed Occupancy'])
+df.head()
+scaler = StandardScaler()
+data[['Age', 'Room Number', 'Gender', 'Healthcare Cost']] = scaler.fit_transform(data[['Age', 'Room Number', 'Gender', 'Healthcare Cost']])
+data.head()
+mean_age = data['Age'].mean()
+print(f"Mean Age: {mean_age}")
+
+median_age = data['Age'].median()
+print(f"\nMedian Age: {median_age}")
+std_age = data['Age'].std()
+print(f" \nStd Dev Age: {std_age}")
+df['Patient ID'] = df['Patient ID'].apply(lambda x: hashlib.sha256(str(x).encode()).hexdigest())
+std_devs = df.select_dtypes(include=['number']).std()
+print("Standard Deviation of Numerical Columns:\n", std_devs)
+num_vaccinated = df[df['Vaccination Status'] == 'Vaccinated'].shape[0]
+print("Number of Vaccinated People:", num_vaccinated)
+num_not_vaccinated = df[df['Vaccination Status'] != 'Vaccinated'].shape[0]
+print("Number of Not Vaccinated People:", num_not_vaccinated)
+correlation = df.corr()
+sns.heatmap(correlation, annot=True, cmap='coolwarm')
+plt.show()
+sns.countplot(data=df, x='Disease Outbreak', palette='Set2')
+plt.title('Disease Outbreak Distribution')
+plt.show()
+df['Heart Rate (BPM)'].fillna(df['Heart Rate (BPM)'].median(), inplace=True)
+df['Healthcare Cost'].fillna(df['Healthcare Cost'].mean(), inplace=True)
+df['Sleep Hours'].fillna(df['Sleep Hours'].mean(), inplace=True)
+df = df.drop_duplicates()
+df['Gender'] = df['Gender']
+df.drop('Sleep Hours', axis=1, inplace=True)
+from sklearn.preprocessing import LabelEncoder
+encoder = LabelEncoder()
+df['Gender'] = encoder.fit_transform(df['Gender'])
+correlation = df.corr()
+correlation
+d=df.Gender.value_counts().head()
+d
+e=plt.pie(d,labels=['Male','Female'])
+plt.show()
+blood_group_counts = df['Blood Type'].value_counts()
+plt.figure(figsize=(8, 5))
+sns.barplot(x=blood_group_counts.index, y=blood_group_counts.values, palette='viridis')
+plt.title('Number of Patients by Blood Group')
+plt.xlabel('Blood Group')
+plt.ylabel('Number of Patients')
+plt.show()
+plt.hist(df['Age'], bins=20, color='skyblue', edgecolor='black')
+plt.title('Age Distribution')
+plt.show()
+from sklearn.preprocessing import LabelEncoder
+import matplotlib.pyplot as plt
+encoder = LabelEncoder()
+df['Bed Occupancy Encoded'] = encoder.fit_transform(df['Bed Occupancy'])
+plt.scatter(df['Age'], df['Heart Rate (BPM)'], c=df['Bed Occupancy Encoded'], cmap='viridis')
+plt.title('Age vs Heart Rate (BPM)')
+plt.colorbar(label='Bed Occupancy')
+plt.show()
+f = df['Lab Results'].value_counts()
+
+# Create pie chart
+plt.pie(f, labels=f.index, autopct='%1.1f%%', colors=['#ff9999','#66b3ff','#99ff99'])
+plt.title('Lab Results Distribution')
+plt.show()
+
+plt.plot(df['Lab Results'][:100], color='green')
+plt.title('Covid Test Lab Results (First 100 Patients)')
+plt.show()
+sns.boxplot(data=df, x='Gender', y='Age', palette='coolwarm')
+plt.show()
+sns.pairplot(df[['Age', 'Heart Rate (BPM)', 'Healthcare Cost']])
+plt.show()
+
+sns.kdeplot(df['Heart Rate (BPM)'], shade=True)
+plt.title('Heart Rate Distribution')
+plt.show()
+sns.countplot(data=df, x='Gender', palette='viridis')
+plt.xticks([0, 1], ['Male', 'Female'])
+plt.show()
+mean_stay = df.groupby('Gender')['Sleep Hours'].mean()
+mean_stay.plot(kind='bar' ,color=['#1f77b4', '#ff7f0e'])
+plt.title('Mean Sleep Hours classified by Gender')
+plt.show()
+sns.violinplot(data=df, x='Blood Type', y='Age', palette='coolwarm')
+plt.show()
+sns.stripplot(data=df, x='Medical Condition', y='Disease Outbreak', jitter=True)
+plt.show()readmission_count = df['Patient ID'].duplicated().sum()
+total_patients = df['Patient ID'].nunique()
+readmission_rate = (readmission_count / total_patients) * 100
+
+print(f"Patient Readmission Rate: {readmission_rate:.2f}%")
+df['Date of Admission'] = pd.to_datetime(df['Date of Admission'])
+df['Discharge Date'] = pd.to_datetime(df['Discharge Date'])
+
+# Calculate length of stay
+df['Length of Stay'] = (df['Discharge Date'] - df['Date of Admission']).dt.days
+average_los = df['Length of Stay'].mean()
+
+print(f"Average Length of Hospital Stay: {average_los:.2f} days")
+fig = px.histogram(df, x='Date of Admission', title='Admission Date of Patients ')
+fig.show()
+fig = px.histogram(df, 
+                   x='Discharge Date', 
+                   title='Discharge Date of Patients',
+                   color_discrete_sequence=['#FF6347'])  
+
+fig.show()
+
+@app.callback(
+    Output('age-distribution', 'figure'),
+    Output('gender-distribution', 'figure'),
+    Output('severity-vs-age', 'figure'),
+    Output('heatmap', 'figure'),
+    Input('gender-filter', 'value')
+)
+def update_charts(selected_genders):
+    filtered_df = df
+    if selected_genders:
+        filtered_df = df[df['Gender'].isin(selected_genders)]
+    
+    fig1 = px.histogram(filtered_df, x='Age', color='Gender', nbins=20)
+    
+    fig2 = px.bar(filtered_df['Gender'].value_counts().reset_index(),
+                  x='index', y='Gender', color='index')
+    
+    fig3 = px.scatter(filtered_df, x='Age', y='Disease Severity', color='Gender')
+    
+    fig4 = px.imshow(filtered_df.corr(), color_continuous_scale='Viridis')
+    
+    return fig1, fig2, fig3, fig4
+app = Dash(__name__)
+from dash import Dash, dcc, html, Input, Output
+from sklearn.preprocessing import LabelEncoder
+df['Date of Admission'] = pd.to_datetime(df['Date of Admission'], errors='coerce')
+df['Discharge Date'] = pd.to_datetime(df['Discharge Date'], errors='coerce')
+encoder = LabelEncoder()
+df['Bed Occupancy Encoded'] = encoder.fit_transform(df['Bed Occupancy'])
+app = Dash(__name__)
+app.layout = html.Div([
+    html.H1("Healthcare Analytics Dashboard", style={'textAlign': 'center'}),
+    dcc.Dropdown(
+        id='gender-filter',
+        options=[{'label': gender, 'value': gender} for gender in df['Gender'].unique()],
+        multi=True,
+        value=None,
+        placeholder="Select Gender(s)"
+    ),
+    
+    dcc.Graph(id='Age Distribution'),
+    dcc.Graph(id='Age vs Disease Severity'),
+    dcc.Graph(id='Correlation Heatmap'),
+    dcc.Graph(id='Admission Date of Patients'),
+    dcc.Graph(id='Discharge Date of Patients')
+])
+
+# Callbacks
+@app.callback(
+    Output('Age Distribution', 'figure'),
+    Output('Age vs Disease Severity', 'figure'),
+    Output('Correlation Heatmap', 'figure'),
+    Output('Admission Date of Patients', 'figure'),
+    Output('Discharge Date of Patients', 'figure'),
+    Input('gender-filter', 'value')
+)
+def update_charts(selected_genders):
+    filtered_df = df
+    if selected_genders:
+        filtered_df = df[df['Gender'].isin(selected_genders)]
+    
+    # Age Distribution Histogram
+    fig1 = px.histogram(
+        filtered_df, 
+        x='Age', 
+        nbins=20, 
+        title='Age Distribution',
+        color='Age',
+        color_discrete_sequence=px.colors.qualitative.Pastel
+    )
+    
+    # Age vs Disease Severity Scatter Plot
+    fig2 = px.scatter(
+        filtered_df, 
+        x='Age', 
+        y='Medical Condition',  
+        color='Gender',
+        title='Age vs Disease Severity',
+        color_discrete_map={'Male': '#1f77b4', 'Female': '#ff7f0e'}
+    )
+    
+    # Correlation Heatmap (exclude non-numeric columns)
+    numeric_df = filtered_df.select_dtypes(include=['float64', 'int64'])
+    fig3 = px.imshow(
+        numeric_df.corr(), 
+        color_continuous_scale='Viridis',  
+        title='Correlation Heatmap'
+    )
+    
+    # Admission Date Histogram
+    fig4 = px.histogram(
+        filtered_df, 
+        x='Date of Admission', 
+        title='Admission Date of Patients',
+        color_discrete_sequence=['powderblue']
+    )
+    
+    # Discharge Date Histogram
+    fig5 = px.histogram(
+        filtered_df, 
+        x='Discharge Date', 
+        title='Discharge Date of Patients',
+        color_discrete_sequence=['purple']
+    )
+    
+    return fig1, fig2, fig3, fig4, fig5
+
+# Run the app
+if __name__ == '__main__':
+    app.run_server(debug=True,port=8051)
